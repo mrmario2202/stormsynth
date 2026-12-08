@@ -10,7 +10,7 @@ TEST_CASE("paramInfo: defaults lie within ranges, metadata is sane") {
         CHECK(pi.min < pi.max);
         CHECK(pi.def >= pi.min);
         CHECK(pi.def <= pi.max);
-        Param back;
+        Param back = Param::BedGain;
         CHECK(storm::paramFromName(pi.name, &back));
         CHECK((int)back == i);
     }
@@ -25,7 +25,7 @@ TEST_CASE("macroInfo: defaults lie within ranges, names round-trip") {
         CHECK(mi.min < mi.max);
         CHECK(mi.def >= mi.min);
         CHECK(mi.def <= mi.max);
-        Macro back;
+        Macro back = Macro::RainIntensity;
         CHECK(storm::macroFromName(mi.name, &back));
         CHECK((int)back == i);
     }
@@ -33,12 +33,12 @@ TEST_CASE("macroInfo: defaults lie within ranges, names round-trip") {
 
 TEST_CASE("preset names round-trip and accept alternative spellings") {
     for (int i = 0; i < storm::kNumPresets; ++i) {
-        Preset p;
+        Preset p = Preset::Clear;
         CHECK(storm::presetFromName(storm::presetName(presetAt(i)), &p));
         CHECK((int)p == i);
         CHECK(std::strlen(storm::presetDescription(presetAt(i))) > 0);
     }
-    Preset p;
+    Preset p = Preset::Clear;
     CHECK(storm::presetFromName("heavy_storm", &p)); CHECK(p == Preset::HeavyStorm);
     CHECK(storm::presetFromName("HEAVY-STORM", &p)); CHECK(p == Preset::HeavyStorm);
     CHECK(storm::presetFromName("sea storm", &p));   CHECK(p == Preset::SeaStorm);

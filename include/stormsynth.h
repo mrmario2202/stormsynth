@@ -989,7 +989,7 @@ float Synth::macroTarget(Macro m) const {
 }
 
 void Synth::setMacro(Macro m, float x) {
-    if ((int)m < 0 || (int)m >= kNumMacros) return;
+    if ((unsigned)m >= (unsigned)kNumMacros) return;
     const MacroInfo& mi = kMacroInfo[(int)m];
     if (!std::isfinite(x)) x = mi.def;
     x = clampf(x, mi.min, mi.max);
@@ -1402,8 +1402,7 @@ void Synth::render(float* out, uint32_t frames) {
 // the (very slow) denormal range. Zero anything far below audibility once per block; slow decays are caught
 // long before they get there, fast ones pass through the range within a few samples.
 void Synth::flushDenormals() {
-    constexpr float kTiny = 1e-25f;
-    auto z = [](float& x) { if (std::fabs(x) < kTiny) x = 0.0f; };
+    auto z = [](float& x) { if (std::fabs(x) < 1e-25f) x = 0.0f; };
     ImpactLayer* layers[] = {&drops_, &leaves_, &drips_, &wood_, &water_, &metal_, &roof_, &eaves_};
     for (ImpactLayer* l : layers)
         for (Voice& v : l->voices) {
