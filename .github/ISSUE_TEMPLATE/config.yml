@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Live WebAssembly Demo
+    url: https://mrmario2202.github.io/stormsynth/
+    about: Audition all presets, tweak macros, and copy C++ settings directly in the browser.
+  - name: API Reference
+    url: https://github.com/mrmario2202/stormsynth/blob/main/docs/api.md
+    about: Full C++ and C API reference, macro mappings, parameters, and serialization format.
+  - name: DLL & Mod Integration Guide
+    url: https://github.com/mrmario2202/stormsynth/blob/main/docs/integration-dll.md
+    about: Threading model, audio callback hooks, pause ducking, indoor muffling, and thunder sync.

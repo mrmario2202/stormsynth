@@ -1,0 +1,56 @@
+name: Integration help
+description: Get help integrating stormsynth into a game, engine, mod, or audio callback
+title: "[Integration]: "
+labels: ["question", "integration"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Need help integrating stormsynth? Check [docs/integration-dll.md](https://github.com/mrmario2202/stormsynth/blob/main/docs/integration-dll.md) and [docs/realtime.md](https://github.com/mrmario2202/stormsynth/blob/main/docs/realtime.md) first, then fill out the details below.
+  - type: input
+    id: host
+    attributes:
+      label: Engine or host application
+      description: What are you integrating into? (e.g. Custom C++ engine, DLL mod, Unreal, Unity, Godot, CLI tool)
+      placeholder: Custom C++ game mod (DLL)
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language / binding
+      description: C++17 directly, or via `stormsynth_c.h` (C, Rust, C#, Python, etc.)?
+      placeholder: C++17
+    validations:
+      required: true
+  - type: input
+    id: audio_api
+    attributes:
+      label: Audio backend / API
+      description: How is audio rendered? (e.g. miniaudio, WASAPI, XAudio2, SDL3, FMOD, Wwise, WebAudio)
+      placeholder: miniaudio (ma_format_f32, 2 channels)
+    validations:
+      required: true
+  - type: input
+    id: audio_format
+    attributes:
+      label: Sample rate and buffer size
+      description: Device sample rate in Hz and callback frame count.
+      placeholder: 48000 Hz, 512 frames
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens vs. what you expected
+      description: Describe clicks, silence, threading issues, build errors, or unexpected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Code snippet
+      description: Paste a minimal snippet showing initialization, control calls, and the audio callback.
+      render: cpp
+    validations:
+      required: false

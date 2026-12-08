@@ -1,0 +1,89 @@
+{
+  "version": 2,
+  "sample_rate": 48000,
+  "seconds": 60.0,
+  "seeds": 32,
+  "method": "BS.1770-4 integrated LUFS (400 ms blocks, 75% overlap, -70 abs / -10 rel gate) of canonical renders (examples/offline_render.cpp), energy mean over `seeds` seeds (seed k = 1000 + 7919*preset + 104729*k)",
+  "presets": {
+    "LightRain": {
+      "lufs": -26.54,
+      "peak_db": -6.02,
+      "centroid_hz": 2146.7,
+      "seed_sd": 0.29,
+      "seeds": 32,
+      "set_sd": 0.006
+    },
+    "HeavyStorm": {
+      "lufs": -19.52,
+      "peak_db": -6.02,
+      "centroid_hz": 547.5,
+      "seed_sd": 0.53,
+      "seeds": 32,
+      "set_sd": 0.068
+    },
+    "SeaStorm": {
+      "lufs": -19.58,
+      "peak_db": -6.02,
+      "centroid_hz": 284.7,
+      "seed_sd": 0.33,
+      "seeds": 32,
+      "set_sd": 0.023
+    },
+    "Sandstorm": {
+      "lufs": -21.6,
+      "peak_db": -6.02,
+      "centroid_hz": 787.6,
+      "seed_sd": 0.72,
+      "seeds": 32,
+      "set_sd": 0.114
+    },
+    "ForestDrizzle": {
+      "lufs": -32.99,
+      "peak_db": -16.17,
+      "centroid_hz": 1654.0,
+      "seed_sd": 0.32,
+      "seeds": 32,
+      "set_sd": 0.081
+    },
+    "VillageRain": {
+      "lufs": -31.2,
+      "peak_db": -9.67,
+      "centroid_hz": 2251.0,
+      "seed_sd": 0.28,
+      "seeds": 32,
+      "set_sd": 0.081
+    },
+    "CityDrizzle": {
+      "lufs": -34.11,
+      "peak_db": -10.87,
+      "centroid_hz": 2431.0,
+      "seed_sd": 0.25,
+      "seeds": 32,
+      "set_sd": 0.05
+    },
+    "Snow": {
+      "lufs": -27.55,
+      "peak_db": -13.9,
+      "centroid_hz": 649.8,
+      "seed_sd": 0.48,
+      "seeds": 32,
+      "set_sd": 0.175
+    },
+    "Overcast": {
+      "lufs": -33.98,
+      "peak_db": -18.24,
+      "centroid_hz": 267.7,
+      "seed_sd": 0.83,
+      "seeds": 32,
+      "set_sd": 0.185
+    },
+    "Dust": {
+      "lufs": -38.0,
+      "peak_db": -17.77,
+      "centroid_hz": 1196.9,
+      "seed_sd": 0.61,
+      "seeds": 32,
+      "set_sd": 0.101
+    }
+  }
+}

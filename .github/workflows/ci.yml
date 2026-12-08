@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Windows MSVC",  os: windows-latest }
+          - { name: "Ubuntu gcc",    os: ubuntu-latest, cc: gcc,   cxx: g++ }
+          - { name: "Ubuntu clang",  os: ubuntu-latest, cc: clang, cxx: clang++ }
+          - { name: "macOS clang",   os: macos-latest }
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        shell: bash
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSTORMSYNTH_BUILD_TESTS=ON -DSTORMSYNTH_BUILD_EXAMPLES=ON -DSTORMSYNTH_BUILD_BENCH=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Benchmark
+        shell: bash
+        run: |
+          exe=$(find build -type f \( -name stormsynth_bench -o -name stormsynth_bench.exe \) | head -n 1)
+          { echo "### CPU cost per second of audio: ${{ matrix.name }}"; echo; "$exe" 20 2; } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Loudness check
+        shell: bash
+        run: |
+          pip install numpy scipy
+          exe=$(find build -type f \( -name offline_render -o -name offline_render.exe \) | head -n 1)
+          # 32 seeds x 60 s per preset, energy-mean LUFS: the reported value has a cross-seed SD <= 0.2 LU, so the
+          # +-1 LU gate is robust to compiler/libm differences (see docs/loudness.md).
+          python tools/analyze.py "$exe" --seeds 32 --check tests/loudness_table.json --tolerance 1.0 | tee -a "$GITHUB_STEP_SUMMARY"
+
+  no-ftz:
+    name: Ubuntu gcc, no SSE flush-to-zero path
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSTORMSYNTH_NO_FTZ=ON -DSTORMSYNTH_BUILD_EXAMPLES=OFF
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  strict-header:
+    name: Header, -std=c++17 -Wall -Wextra -Wpedantic -Werror
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install aarch64 cross compiler
+        run: sudo apt-get update && sudo apt-get install -y g++-aarch64-linux-gnu
+      - name: g++ x86-64
+        run: g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -Iinclude -c tests/impl.cpp -o /dev/null
+      - name: clang++ x86-64
+        run: clang++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -Iinclude -c tests/impl.cpp -o /dev/null
+      - name: g++ aarch64 (non-SSE path)
+        run: aarch64-linux-gnu-g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -Iinclude -c tests/impl.cpp -o /dev/null
+      - name: g++ -DSTORMSYNTH_NO_FTZ
+        run: g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -DSTORMSYNTH_NO_FTZ -Iinclude -c tests/impl.cpp -o /dev/null
+      - name: Header without the implementation, C++17 and C++20
+        run: |
+          printf '#include "stormsynth.h"\n#include "stormsynth.h"\nint main() { storm::Synth s; (void)s; return 0; }\n' > /tmp/noimpl.cpp
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude -fsyntax-only /tmp/noimpl.cpp
+          g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -Iinclude -fsyntax-only /tmp/noimpl.cpp

@@ -1,0 +1,61 @@
+name: New sound / preset request
+description: Propose a new weather preset or synthesized sound layer for stormsynth
+title: "[Preset]: "
+labels: ["enhancement", "preset-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest a new weather preset or acoustic layer for stormsynth.
+        If you want to implement a preset yourself, see [docs/adding-a-preset.md](https://github.com/mrmario2202/stormsynth/blob/main/docs/adding-a-preset.md).
+  - type: input
+    id: weather_type
+    attributes:
+      label: Weather or sound type
+      description: Short name for the weather ambience or surface sound (e.g. "Hailstorm", "JungleDownpour", "TinRoofRain").
+      placeholder: Hailstorm
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Reference description
+      description: Describe what it should sound like, how it evolves over time, and how it differs from existing presets.
+      placeholder: Sharp icy impacts mixed with heavy wind gusts and a dense midrange bed...
+    validations:
+      required: true
+  - type: input
+    id: intensity
+    attributes:
+      label: Typical intensity and loudness character
+      description: Is this a quiet background ambience (like Overcast/Snow) or a full storm (like HeavyStorm)?
+      placeholder: High energy, similar to HeavyStorm (~-21 LUFS)
+    validations:
+      required: false
+  - type: checkboxes
+    id: layers
+    attributes:
+      label: Layers involved
+      description: Which existing or new synthesis layers should contribute?
+      options:
+        - label: Rain bed (filtered pink noise)
+        - label: Concrete / hard ground ticks
+        - label: Leaves / foliage taps
+        - label: Wood knocks
+        - label: Water plinks / Minnaert bubbles
+        - label: Metal tinks
+        - label: Eaves / canopy drips
+        - label: Wind band / gusts / low rumble
+        - label: Sand / dust grit
+        - label: Surf swells
+        - label: Thunder
+        - label: Snow hush (hollow mid-range wind)
+        - label: New synthesis layer needed (describe in reference description)
+  - type: textarea
+    id: references
+    attributes:
+      label: Reference recordings or examples (optional)
+      description: Links to reference audio/videos or existing serialized `v1,...` settings from the demo.
+      placeholder: https://...
+    validations:
+      required: false
