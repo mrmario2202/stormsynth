@@ -70,30 +70,30 @@ Only numpy is required (scipy speeds up the filter). Run `--write-table` and rev
 
 ## Performance
 
-CPU time to render one second of 48 kHz stereo audio, single thread, block size 256, best of 3 runs of 60 s after a
-4 s warm-up (`tools/bench.cpp`, build with `-DSTORMSYNTH_BUILD_BENCH=ON`, run `stormsynth_bench`).
+CPU time in **milliseconds per second of 48 kHz stereo audio** (single thread, block size 256, best of 3 runs of 60 s
+after a 4 s warm-up), measured by `tools/bench.cpp` on GitHub Actions hosted runners (Release builds,
+`-DSTORMSYNTH_BUILD_BENCH=ON`). 10 ms per second is 1 % of one core. Every CI run prints this table in its job summary.
 
-Machine: Intel Core Ultra 7 155H, Windows 11. Build: Release (`-O3`), clang 22.1.8 through zig 0.17.1,
-`x86_64-windows-gnu`.
+| Preset | Windows MSVC | Ubuntu gcc | Ubuntu clang | macOS clang |
+|---|---:|---:|---:|---:|
+| LightRain | 3.17 | 2.17 | 3.15 | 2.57 |
+| HeavyStorm | 3.28 | 2.35 | 3.36 | 2.29 |
+| SeaStorm | 3.58 | 2.63 | 3.71 | 2.59 |
+| Sandstorm | 4.06 | 2.96 | 4.26 | 2.80 |
+| ForestDrizzle | 3.63 | 2.70 | 3.73 | 3.37 |
+| VillageRain | 3.26 | 2.31 | 3.29 | 2.52 |
+| CityDrizzle | 3.12 | 2.14 | 3.11 | 2.37 |
+| Snow | 3.21 | 2.31 | 3.27 | 2.30 |
+| Overcast | 2.15 | 1.53 | 2.16 | 1.50 |
+| Dust | 2.74 | 1.94 | 2.84 | 2.05 |
+| Stress: HeavyStorm + all five surfaces + muffle 0.5 + width 1.5 | 9.31 | 7.81 | 9.74 | 8.41 |
 
-| Preset | ms per second of audio | % of one core | x real time |
-|---|---:|---:|---:|
-| LightRain | 3.248 | 0.32% | 308x |
-| HeavyStorm | 3.468 | 0.35% | 288x |
-| SeaStorm | 3.646 | 0.36% | 274x |
-| Sandstorm | 3.833 | 0.38% | 261x |
-| ForestDrizzle | 3.384 | 0.34% | 295x |
-| VillageRain | 3.381 | 0.34% | 296x |
-| CityDrizzle | 2.931 | 0.29% | 341x |
-| Snow | 2.943 | 0.29% | 340x |
-| Overcast | 2.055 | 0.21% | 487x |
-| Dust | 3.001 | 0.30% | 333x |
-| stress: HeavyStorm + all five surfaces at 1 + muffle 0.5 + width 1.5 | 9.338 | 0.93% | 107x |
+Every preset costs about 0.2-0.4 % of one core. The deliberately heavy stress case stays under 1 %. Hosted runners are shared
+VMs, so expect a few tens of percent of run-to-run noise; a desktop CPU is usually faster.
 
-With `-O2` instead of `-O3` the same machine measured about 2x higher (HeavyStorm 7.0 ms, stress 17.7 ms), so
-build the audio code in Release. The worst case, at under 1 % of a core on a modern laptop CPU, leaves ample
-headroom; the unit tests also verify that `render()` never allocates.
+Builds without SSE flush-to-zero (ARM, WASM, or `-DSTORMSYNTH_NO_FTZ`) zero tiny decaying state once per 64-sample
+block instead of relying on the FPU flag. Without that, filters decaying into denormals made the stress case about
+10x slower; with it, the no-FTZ build costs about the same as the default.
 
-Building with `-DSTORMSYNTH_NO_FTZ` (no SSE flush-to-zero) is correct but slower when filters decay into
-denormals, so builds without SSE flush-to-zero (ARM, WASM) zero tiny decaying state once per 64-sample block
-instead; with that, `-DSTORMSYNTH_NO_FTZ` costs about the same as the default build.
+The loudness check also runs on all four CI platforms. Every preset matches `tests/loudness_table.json` within 0.01 LU on
+MSVC, gcc and clang (Linux and macOS).
